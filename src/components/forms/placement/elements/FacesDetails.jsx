@@ -51,11 +51,35 @@ function FacesDetails({
   nextStep = noop,
   previousStep = noop,
 }) {
+  console.log(placement);
   const { t } = useTranslation();
   const [tabSelected, setTabSelected] = useState('face_1');
 
   const { defaultValues, faces } = buildStepObjects(placement);
   const { handleSubmit, control } = useForm({ defaultValues });
+
+  const STRUCTURE_TYPE = (placement || {}).type || 'UNIPOLE_BILLBOARD';
+
+  const imageInputFormat = [
+    {
+      id: 'front',
+      label: 'Frontal',
+      required: true,
+      placeholder: `/assets/utils/formats/${STRUCTURE_TYPE}.front.webp`
+    },
+    {
+      id: 'approach',
+      label: 'Aproximación',
+      required: true,
+      placeholder: `/assets/utils/formats/${STRUCTURE_TYPE}.approach.webp`
+    },
+    {
+      id: 'surrounding',
+      label: 'Entorno',
+      required: true,
+      placeholder: `/assets/utils/formats/${STRUCTURE_TYPE}.surrounding.webp`
+    },
+  ];
 
   const normalizeBeforeNextStep = (actualValues) => {
     nextStep({ faces:  normalizeFaces(faces, actualValues) });
@@ -80,7 +104,6 @@ function FacesDetails({
         selectedKey={ tabSelected }
         onSelectionChange={ setTabSelected }
       >
-        {/* TODO: Remove list when is one face */}
         <Tabs.ListContainer className={ `w-fit ${ faces.length === 1 && 'hidden'}` }>
           <Tabs.List
             aria-label={ t('placements:a11y.faceTabs') }
@@ -129,11 +152,7 @@ function FacesDetails({
                         <MultiViewImageField
                           name={ `images_face_${face_index + 1}` }
                           control={ control }
-                          ids={ [
-                            { id: 'front', label: 'Frontal', required: true },
-                            { id: 'approach', label: 'Aproximación', required: true },
-                            { id: 'surrounding', label: 'Entorno', required: true },
-                          ] }
+                          ids={ imageInputFormat }
                           className="flex justify-between items-center gap-0"
                           errors={{
                             'required': t('validation:EMPTY_FIELD'),
@@ -256,7 +275,7 @@ function FacesDetails({
           })
         }
       </Tabs>
-      <div className="w-full flex gap-2 p-2">
+      <div className="w-full flex gap-2 bg-background sticky bottom-0 py-3 z-20">
         <Button
           size="lg"
           isDisabled={ false }

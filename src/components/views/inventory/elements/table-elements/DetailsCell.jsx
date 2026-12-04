@@ -8,7 +8,7 @@ function DetailsCell({
   }) {
   const VISIBILITY_ICON = {
     'public': 'public',
-    'private': 'visibility_off',
+    'private': 'visibility-off',
     'unlisted': 'link',
   };
 

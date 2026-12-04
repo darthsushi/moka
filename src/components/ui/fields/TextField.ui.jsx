@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { fieldError } from '@/i18n/errors';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useController } from 'react-hook-form';
-import { FieldError, Label, TextField, Input } from '@heroui/react';
+import { Button, FieldError, Input, InputGroup, Label, TextField } from '@heroui/react';
 
 import { isNotNil, noop } from '@/helpers/ramda.helpers';
+
+import Icon from '../icons/Icon.ui';
 
 function InputField({
   control,
@@ -26,6 +28,7 @@ function InputField({
   registerError = noop,
   validate = () => true,
 }) {
+  const [isVisible, setIsVisible] = useState(false);
   const { t } = useTranslation();
   const {
     field,
@@ -55,6 +58,32 @@ function InputField({
     [error, name, registerError]
   );
 
+  /* if (type === 'password') {
+    return (
+      <>
+        <Label>
+          { label }
+        </Label>
+        <InputGroup fullWidth>
+          <InputGroup.Input placeholder="Enter password" type="password" />
+          <InputGroup.Suffix>
+            <InputGroup.Suffix className="pe-0">
+              <Button
+                isIconOnly
+                aria-label={ isVisible ? "Hide password" : "Show password" }
+                size="sm"
+                variant="ghost"
+                onPress={ () => setIsVisible(!isVisible) }
+              >
+                <Icon name={ isVisible ? "visibility" : "visibility-off" } />
+              </Button>
+            </InputGroup.Suffix>
+          </InputGroup.Suffix>
+        </InputGroup>
+      </>
+    );
+  } */
+
   return (
     <TextField
       fullWidth
@@ -77,14 +106,38 @@ function InputField({
       <Label>
         { label }
       </Label>
-      <Input
-        placeholder={ placeholder || '' }
-        maxLength={ maxLength }
-        minLength={ minLength }
-        max={ max }
-        min={ min }
-        variant="secondary"
-      />
+      { type === 'password' ?
+        <InputGroup
+          placeholder={ placeholder || '' }
+          maxLength={ maxLength }
+          minLength={ minLength }
+          max={ max }
+          min={ min }
+          variant="secondary"
+        >
+          <InputGroup.Input type={ isVisible ? "text" : "password" } />
+          <InputGroup.Suffix className="pe-0">
+            <Button
+              isIconOnly
+              aria-label={isVisible ? "Hide password" : "Show password"}
+              size="sm"
+              variant="ghost"
+              onPress={() => setIsVisible(!isVisible)}
+            >
+              <Icon name={ isVisible ? "visibility" : "visibility-off" } />
+            </Button>
+          </InputGroup.Suffix>
+        </InputGroup>
+      :
+        <Input
+          placeholder={ placeholder || '' }
+          maxLength={ maxLength }
+          minLength={ minLength }
+          max={ max }
+          min={ min }
+          variant="secondary"
+        />
+      }
       { isNotNil(error) &&
         <FieldError>
           {
