@@ -1,3 +1,5 @@
+import esOwnerDashboard from './locales/es/ownerDashboard.json' with { type: 'json' };
+import enOwnerDashboard from './locales/en/ownerDashboard.json' with { type: 'json' };
 import esReports from './locales/es/reports.json' with { type: 'json' };
 import enReports from './locales/en/reports.json' with { type: 'json' };
 import esCommon from './locales/es/common.json' with { type: 'json' };
@@ -16,6 +18,6 @@ import enSettings from './locales/en/settings.json' with { type: 'json' };
 import enValidation from './locales/en/validation.json' with { type: 'json' };
 
 export default {
-  es: { reports: esReports, common: esCommon, auth: esAuth, placements: esPlacements, inventory: esInventory, reviewHub: esReviewhub, settings: esSettings, validation: esValidation },
-  en: { reports: enReports, common: enCommon, auth: enAuth, placements: enPlacements, inventory: enInventory, reviewHub: enReviewhub, settings: enSettings, validation: enValidation },
+  es: { ownerDashboard: esOwnerDashboard, reports: esReports, common: esCommon, auth: esAuth, placements: esPlacements, inventory: esInventory, reviewHub: esReviewhub, settings: esSettings, validation: esValidation },
+  en: { ownerDashboard: enOwnerDashboard, reports: enReports, common: enCommon, auth: enAuth, placements: enPlacements, inventory: enInventory, reviewHub: enReviewhub, settings: enSettings, validation: enValidation },
 };

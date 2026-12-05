@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatCard } from '@/components/ui';
 import { useAuth } from '@/hooks/contexts';
 import { dashboardService } from '@/services/dashboard.service';
+import OwnerDashboard from './OwnerDashboard';
 
 const QUEUE_LINKS = {
   unassigned: '/review-hub#unassigned',
@@ -110,7 +111,7 @@ function Dashboard({ roles }) {
   const role = roles.includes(selectedRole) ? selectedRole : roles[0];
 
   if (roles.length === 1) {
-    return <DashboardContent role={ role } />;
+    return role === 'owner' ? <OwnerDashboard /> : <DashboardContent role={ role } />;
   }
 
   return (
@@ -131,7 +132,7 @@ function Dashboard({ roles }) {
       </Tabs.ListContainer>
       { roles.map(key =>
         <Tabs.Panel key={ key } id={ key } className="w-full">
-          { role === key && <DashboardContent role={ key } /> }
+          { role === key && (key === 'owner' ? <OwnerDashboard /> : <DashboardContent role={ key } />) }
         </Tabs.Panel>
       ) }
     </Tabs>
