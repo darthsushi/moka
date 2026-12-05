@@ -33,7 +33,7 @@ const INITIAL_FILTERS = {
   type: PLACEMENT_TYPES
 };
 
-function InventoryTable({ reviewStatuses, savedReport = null, onReportSaved }) {
+function InventoryTable({ reviewStatuses, savedReport = null, onReportSaved, entryFilters = null }) {
   const { t } = useTranslation();
   const reviewStatusOptions = reviewStatuses ?? REVIEW_STATUSES;
   const initialFilters = useMemo(() => savedReport
@@ -77,7 +77,8 @@ function InventoryTable({ reviewStatuses, savedReport = null, onReportSaved }) {
   } = useInventoryPlacements({
     searchDebounceMs: 700,
     initialPageSize: 12,
-    initialFilters
+    initialFilters,
+    presetFilters: entryFilters
   });
   const refreshInventory = () => Promise.all([refetch(), refetchFilterOptions()]);
   const {
@@ -234,6 +235,10 @@ function InventoryTable({ reviewStatuses, savedReport = null, onReportSaved }) {
       }
     }
   });
+  const resetInventoryFilters = () => {
+    clearFilters();
+    if (entryFilters) navigate({ pathname: '/inventory', hash: location.hash, search: '' }, { replace: true });
+  };
   const TABLE_FILTERS = {
     filters: [
       ...[
@@ -308,10 +313,10 @@ function InventoryTable({ reviewStatuses, savedReport = null, onReportSaved }) {
     hasActiveFilters,
     filtersActived: filters,
     isPending: areFilterOptionsLoading,
-    clearFilters,
+    clearFilters: resetInventoryFilters,
     onApplyingFilters: (actualFilters) => {
       if (isNil(actualFilters)) {
-        clearFilters()
+        resetInventoryFilters()
       } else {
         const selection = (name, options) => {
           const selected = actualFilters[name] ?? [];

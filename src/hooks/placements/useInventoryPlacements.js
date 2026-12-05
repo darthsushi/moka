@@ -46,6 +46,7 @@ export const useInventoryPlacements = ({
   initialPage = 1,
   initialPageSize = 10,
   initialFilters = DEFAULT_INVENTORY_FILTERS,
+  presetFilters = null,
   searchDebounceMs = 400
 } = {}) => {
   const { user, loading: isAuthLoading } = useAuth();
@@ -56,7 +57,8 @@ export const useInventoryPlacements = ({
   const [pageSize, setPageSizeState] = useState(initialPageSize);
   const [filters, setFiltersState] = useState(() => ({
     ...DEFAULT_INVENTORY_FILTERS,
-    ...initialFilters
+    ...initialFilters,
+    ...presetFilters
   }));
   const [debouncedSearch, setDebouncedSearch] = useState(
     initialFilters.search ?? DEFAULT_INVENTORY_FILTERS.search
