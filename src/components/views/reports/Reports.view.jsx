@@ -59,6 +59,7 @@ export default function Reports() {
     filters: { render: <span className="block max-w-100 whitespace-normal">{ reportFilterSummary(report.configuration.filters, t).map(([key, value]) => `${key}: ${value}`).join('; ') || t('reports:allInventory') }</span> },
     updated: { render: formatDate(report.updated_at, i18n.resolvedLanguage) },
     actions: { render: <div className="flex flex-wrap gap-1">
+      <Button size="sm" variant="primary" isDisabled={ busy } onPress={ () => navigate(`/reports/inventory/${report.id}`) }>{ t('reports:viewReport') }</Button>
       <Button size="sm" variant="tertiary" isDisabled={ busy } onPress={ () => setEditing(report) }>{ t('reports:rename') }</Button>
       <Button size="sm" variant="tertiary" isDisabled={ busy } onPress={ () => act(report, 'export') }>{ t('reports:downloadExcel') }</Button>
       <Button size="sm" variant="danger-soft" isDisabled={ busy } onPress={ () => act(report, 'delete') }>{ t('reports:delete') }</Button>

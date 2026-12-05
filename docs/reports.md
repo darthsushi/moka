@@ -6,7 +6,7 @@ El propietario puede guardar combinaciones de filtros del inventario con un nomb
 
 1. En `/inventory`, aplica filtros, busca un código o selecciona una pestaña de revisión distinta de Todos.
 2. Pulsa **Guardar vista**, escribe un nombre y guarda.
-3. En **Reportes → Inventario** (`/reports/inventory`), abre una vista, renómbrala, elimínala o descarga su Excel.
+3. En **Reportes → Inventario** (`/reports/inventory`), pulsa **Ver reporte** para consultar sus resultados, renómbrala, elimínala o descarga su Excel. El nombre también sigue siendo un acceso a la vista.
 4. Una vista se abre en `/reports/inventory/:reportId`. Puedes ajustar los filtros y pulsar **Guardar cambios de la vista**, o **Guardar como nueva** para crear una copia.
 
 Las acciones están dentro de la barra de la tabla. **Descargar Excel** está disponible con o sin filtros. **Guardar vista** aparece únicamente si hay una selección personalizada: búsqueda, filtros restrictivos o una pestaña de revisión. Los valores generales por defecto, el número de página y el tamaño de página no habilitan el guardado.
@@ -15,7 +15,9 @@ En una vista guardada, **Guardar cambios de la vista** aparece únicamente cuand
 
 Los botones se muestran directamente cuando caben. Si el ancho disponible en la barra no alcanza, se agrupan en un Dropdown de HeroUI llamado **Acciones**. En móvil siempre se usa este menú. El cálculo responde al ancho real del contenedor, incluidos cambios de tamaño de la ventana y de la barra lateral. La medición de botones no expone controles duplicados al teclado o a lectores de pantalla. Durante la exportación se muestra progreso y se bloquea la repetición de la descarga.
 
-El estado de revisión de la pestaña original se conserva. En la vista guardada puede modificarse desde los filtros. Cambiar filtros no sobrescribe la vista automáticamente. La exportación desde una vista abierta usa sus filtros actuales, aunque todavía no se hayan guardado; desde la lista usa la configuración guardada.
+El filtro **Estado de revisión** está disponible en el inventario y en las vistas guardadas. En **Todos** permite seleccionar Pendiente, En revisión, Aprobado, Suspendido o Rechazado. En las pestañas Aprobados, En revisión y Requieren atención, las opciones se limitan a los estados correspondientes a esa pestaña. Seleccionar todas sus opciones conserva el alcance original de la pestaña.
+
+Para una vista de espacios aprobados y públicos: en **Todos → Filtros**, selecciona únicamente **Aprobado** en Estado de revisión y **Público** en Visibilidad. Ambos criterios se aplican juntos (AND), además del propietario actual y la exclusión de retirados. Guarda la vista con un nombre como «Aprobados públicos». Al abrirla o exportarla se conservan los dos criterios. El estado de revisión de la pestaña original también se conserva al guardar desde otra pestaña; en la vista guardada puede modificarse desde los filtros. Cambiar filtros no sobrescribe la vista automáticamente. La exportación desde una vista abierta usa sus filtros actuales, aunque todavía no se hayan guardado; desde la lista usa la configuración guardada.
 
 El menú y las rutas requieren rol `owner`. Las operaciones comprueban que el perfil siga activo y conserve el rol. Admin/moderator no reciben acceso al inventario ni a estos reportes por su rol de moderación.
 

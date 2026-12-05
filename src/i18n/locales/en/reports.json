@@ -71,5 +71,6 @@
       "dayFrom": "From day",
       "dayTo": "Through day (inclusive)"
     }
-  }
+  },
+  "viewReport": "View report"
 }

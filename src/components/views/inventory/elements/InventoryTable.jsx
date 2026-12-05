@@ -21,6 +21,7 @@ import InventoryReportActions from '../../reports/InventoryReportActions';
 import { readReportConfiguration } from '@/helpers/reports.helpers';
 
 const OWNER_STATUSES = ['active', 'paused'];
+const REVIEW_STATUSES = ['pending', 'in_review', 'approved', 'suspended', 'rejected'];
 const PLACEMENT_TYPES = ['UNIPOLE_BILLBOARD', 'HAND_PAINTED_MURAL', 'BARRICADE', 'BUILDING_WRAP'];
 
 const INITIAL_FILTERS = {
@@ -34,6 +35,7 @@ const INITIAL_FILTERS = {
 
 function InventoryTable({ reviewStatuses, savedReport = null, onReportSaved }) {
   const { t } = useTranslation();
+  const reviewStatusOptions = reviewStatuses ?? REVIEW_STATUSES;
   const initialFilters = useMemo(() => savedReport
     ? readReportConfiguration(savedReport.configuration).filters
     : ({ ...INITIAL_FILTERS, review_status: reviewStatuses }), [reviewStatuses, savedReport]);
@@ -259,14 +261,15 @@ function InventoryTable({ reviewStatuses, savedReport = null, onReportSaved }) {
           }))
         }
       ].filter(({ options }) => options.length > 0),
-      ...(savedReport ? [{
+      {
         name: 'review_status',
         translationKey: 'placements:fields.reviewStatus',
-        initialValues: ['pending', 'in_review', 'approved', 'suspended', 'rejected'],
-        options: ['pending', 'in_review', 'approved', 'suspended', 'rejected'].map(value => ({
+        defaultExpended: true,
+        initialValues: reviewStatusOptions,
+        options: reviewStatusOptions.map(value => ({
           id: value, translationKey: `placements:reviewStatuses.${value}`
         }))
-      }] : []),
+      },
       {
         name: 'type',
         translationKey: 'placements:fields.type',
@@ -317,6 +320,7 @@ function InventoryTable({ reviewStatuses, savedReport = null, onReportSaved }) {
 
         updateFilters({
           ...actualFilters,
+          review_status: selection('review_status', reviewStatusOptions) ?? reviewStatuses ?? null,
           country: selection('country', countries),
           state: selection('state', states),
           city: selection('city', cities)

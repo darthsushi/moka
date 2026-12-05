@@ -72,5 +72,6 @@
       "dayFrom": "Desde el día",
       "dayTo": "Hasta el día (incluido)"
     }
-  }
+  },
+  "viewReport": "Ver reporte"
 }
