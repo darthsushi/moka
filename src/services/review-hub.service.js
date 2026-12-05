@@ -1,17 +1,19 @@
 import { supabase } from './supabase';
 import { normalizeFaceImages } from '@/helpers/placement.helpers';
 
-const rpc = async (name, params = {}) => {
-  const { data, error } = await supabase.rpc(name, params);
+const rpc = async (name, params = {}, signal) => {
+  let query = supabase.rpc(name, params);
+  if (signal) query = query.abortSignal(signal);
+  const { data, error } = await query;
   if (error) throw error;
   return data;
 };
 
 export const reviewHubService = {
-  list: ({ tab, search, status, page, pageSize, onlyOrphaned }) => rpc('review_hub_list', {
+  list: ({ tab, search, status, page, pageSize, onlyOrphaned, signal }) => rpc('review_hub_list', {
     p_tab: tab, p_search: search, p_status: status, p_page: page,
     p_page_size: pageSize, p_only_orphaned: onlyOrphaned
-  }),
+  }, signal),
   detail: async (id) => {
     const data = await rpc('review_hub_detail', { p_placement_id: id });
     return {

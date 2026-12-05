@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, Chip, Tabs } from '@heroui/react';
 
@@ -7,11 +7,12 @@ import { Header, HeaderTitle, Icon } from '@/components/ui';
 import { useAuth } from '@/hooks/contexts';
 
 import ReviewQueue from './elements/ReviewQueue';
+import { readReviewHubEntry } from '@/helpers/staff-dashboard.helpers';
 
 function ReviewHubView() {
   const { t } = useTranslation();
   const { hasRole, user, loading: isAuthLoading } = useAuth();
-  const { hash } = useLocation();
+  const { hash, search } = useLocation();
   const navigate = useNavigate();
   const [counts, setCounts] = useState({});
   const [refresh, setRefresh] = useState(0);
@@ -21,11 +22,16 @@ function ReviewHubView() {
   const hashTab = hash.slice(1);
   const selectedTab = tabs.includes(hashTab) ? hashTab : 'unassigned';
 
+  const entry = useMemo(() => {
+    try { return { filters: readReviewHubEntry(search, hashTab === 'reassign' ? hashTab : selectedTab, isAdmin) }; }
+    catch { return { error: true }; }
+  }, [search, hashTab, selectedTab, isAdmin]);
+
   useEffect(() => {
-    if (!isAuthLoading && hashTab !== selectedTab) {
-      navigate({ hash: `#${selectedTab}` }, { replace: true });
+    if (!isAuthLoading && !entry.error && hashTab !== selectedTab) {
+      navigate({ search, hash: `#${selectedTab}` }, { replace: true });
     }
-  }, [hashTab, isAuthLoading, navigate, selectedTab]);
+  }, [hashTab, isAuthLoading, navigate, selectedTab, search, entry.error]);
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
@@ -38,7 +44,7 @@ function ReviewHubView() {
 
       <Tabs
         selectedKey={ selectedTab }
-        onSelectionChange={ key => navigate({ hash: `#${key}` }) }
+        onSelectionChange={ key => navigate({ search: '', hash: `#${key}` }) }
         className="flex min-h-0 flex-1 flex-col"
       >
         <div className="flex">
@@ -76,13 +82,16 @@ function ReviewHubView() {
               className="flex min-h-0 flex-1 flex-col"
             >
               { selectedTab === key &&
-                <ReviewQueue
-                  key={ `${key}-${user?.id}` }
+                (entry.error ? <div role="alert" className="space-y-3 p-4"><p>{ t('staffDashboard:invalidFilters') }</p>
+                  <Button variant="tertiary" onPress={ () => navigate('/review-hub#unassigned', { replace: true }) }>{ t('staffDashboard:clearLink') }</Button>
+                </div> : <ReviewQueue
+                  key={ `${key}-${user?.id}-${search}` }
+                  entryFilters={ entry.filters }
                   tab={ key }
                   refresh={ refresh }
                   isAdmin={ isAdmin }
                   onCounts={ setCounts }
-                />
+                />)
               }
             </Tabs.Panel>
           )
