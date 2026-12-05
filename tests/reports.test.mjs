@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInstance } from 'i18next';
 import resources from '../src/i18n/resources.js';
-import { reportConfiguration, readReportConfiguration, normalizeReportName, reportFilename, collectInventoryExport } from '../src/helpers/reports.helpers.js';
+import { hasInventoryReportFilters, reportConfigurationsEqual, reportConfiguration, readReportConfiguration, normalizeReportName, reportFilename, collectInventoryExport } from '../src/helpers/reports.helpers.js';
 import { createInventoryWorkbook } from '../src/services/reports-export.js';
 
 test('saved filters round-trip review tab, search, geography and enum values without labels or pagination', () => {
@@ -39,6 +39,25 @@ test('export follows cursors past API row limits and fails rather than returning
   await assert.rejects(collectInventoryExport(async () => records.slice(0, 1)), /REPORT_EXPORT_CHANGED/);
   let request = 0;
   await assert.rejects(collectInventoryExport(async () => { if (request++) throw Error('network'); return records.slice(0, 5); }), /network/);
+});
+
+test('save visibility recognizes effective inventory filters rather than defaults or selection order', () => {
+  const defaults = {
+    search: '   ', country: [], owner_status: ['active', 'paused'],
+    visibility: ['public', 'private', 'unlisted'],
+    type: ['UNIPOLE_BILLBOARD', 'HAND_PAINTED_MURAL', 'BARRICADE', 'BUILDING_WRAP'],
+    review_status: ['pending', 'in_review', 'approved', 'suspended', 'rejected']
+  };
+  assert.equal(hasInventoryReportFilters({}), false);
+  assert.equal(hasInventoryReportFilters(defaults), false);
+  for (const filters of [{ search: 'YUC-1' }, { city: ['Mérida'] }, { faceCount: [1] },
+    { visibility: ['private'] }, { owner_status: ['active'] }, { review_status: ['pending', 'in_review'] }]) {
+    assert.equal(hasInventoryReportFilters(filters), true);
+  }
+  assert.equal(reportConfigurationsEqual(reportConfiguration(defaults), reportConfiguration({})), true);
+  assert.equal(reportConfigurationsEqual(reportConfiguration({ review_status: ['in_review', 'pending'] }),
+    reportConfiguration({ review_status: ['pending', 'in_review'] })), true);
+  assert.equal(reportConfigurationsEqual(reportConfiguration({ visibility: ['private'] }), reportConfiguration({})), false);
 });
 
 test('Excel round-trip preserves numeric prices, half-open day ranges, language and safe text without share tokens', async () => {

@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { profileService } from './profile.service';
-import { normalizeReportName, readReportConfiguration } from '../helpers/reports.helpers.js';
+import { hasInventoryReportFilters, normalizeReportName, readReportConfiguration } from '../helpers/reports.helpers.js';
 
 const SELECT = 'id, user_id, name, report_type, configuration, created_at, updated_at';
 
@@ -34,6 +34,7 @@ export const reportsService = {
   async save({ id, name, configuration, updatedAt }) {
     const userId = await requireReportOwner();
     const values = { name: normalizeReportName(name), configuration: readReportConfiguration(configuration) };
+    if (!id && !hasInventoryReportFilters(values.configuration.filters)) throw new Error('REPORT_FILTERS_REQUIRED');
     let query = supabase.from('saved_reports');
     if (id) {
       query = query.update(values).eq('id', id).eq('user_id', userId).eq('updated_at', updatedAt);

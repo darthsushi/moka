@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Dialog } from '@/components/ui';
 import { translateError } from '@/i18n/errors';
 import { reportsService } from '@/services/reports.service';
+import { hasInventoryReportFilters } from '@/helpers/reports.helpers';
 
 export default function ReportNameDialog({ report, configuration, onClose, onSaved }) {
   const { t } = useTranslation();
@@ -11,8 +12,9 @@ export default function ReportNameDialog({ report, configuration, onClose, onSav
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const inFlight = useRef(false);
+  const canCopy = hasInventoryReportFilters(configuration.filters);
   const save = async (copy = false) => {
-    if (inFlight.current) return;
+    if (inFlight.current || (copy && !canCopy)) return;
     inFlight.current = true; setBusy(true); setError(null);
     try {
       const saved = await reportsService.save({
@@ -33,7 +35,7 @@ export default function ReportNameDialog({ report, configuration, onClose, onSav
       { error && <p role="alert" className="text-danger">{ translateError(t, error, 'reports:errors.save') }</p> }
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="tertiary" isDisabled={ busy } onPress={ onClose }>{ t('common:actions.cancel') }</Button>
-        { report && <Button variant="tertiary" isDisabled={ busy || !name.trim() } onPress={ () => save(true) }>{ t('reports:saveCopy') }</Button> }
+        { report && canCopy && <Button variant="tertiary" isDisabled={ busy || !name.trim() } onPress={ () => save(true) }>{ t('reports:saveCopy') }</Button> }
         <Button type="submit" isPending={ busy } isDisabled={ busy || !name.trim() }>{ t(report ? 'reports:saveChanges' : 'reports:saveView') }</Button>
       </div>
     </form>

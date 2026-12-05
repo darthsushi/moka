@@ -90,7 +90,8 @@
     "logOut": "Log out",
     "becomeOwner": "List your placements",
     "newPlacement": "New placement",
-    "findLocation": "Find location"
+    "findLocation": "Find location",
+    "moreActions": "Actions"
   },
   "language": {
     "choose": "Choose your language"
@@ -122,7 +123,8 @@
     "REPORT_NOT_FOUND": "The view does not exist or you do not have access.",
     "REPORT_OWNER_REQUIRED": "An active owner account is required.",
     "REPORT_EXPORT_CHANGED": "Inventory changed during export. Please try again.",
-    "REPORT_EXPORT_TOO_LARGE": "The export exceeds 10,000 placements or 100,000 faces. Use filters to reduce the results."
+    "REPORT_EXPORT_TOO_LARGE": "The export exceeds 10,000 placements or 100,000 faces. Use filters to reduce the results.",
+    "REPORT_FILTERS_REQUIRED": "Apply filters or a search before saving a new view."
   },
   "pagination": {
     "range": "Showing {{start}} to {{end}} of {{total}} results",

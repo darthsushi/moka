@@ -392,26 +392,27 @@ function InventoryTable({ reviewStatuses, savedReport = null, onReportSaved }) {
 
   return (
     <>
-      <InventoryReportActions filters={ filters } report={ savedReport } onSaved={ onReportSaved } disabled={ isLoading || Boolean(error) } />
       { filterOptionsError && <p role="alert" className="p-2 text-danger">{ translateError(t, filterOptionsError, 'inventory:errors.filters') }</p> }
       { actionError && <p role="alert" className="p-2 text-danger">{ translateError(t, actionError, 'inventory:errors.update') }</p> }
       { copyFeedback && <p role="status" className="p-2 text-sm">{ t(copyFeedback) }</p> }
-      <Table
-        key={ `${page}:${pageSize}:${selectionReset}` }
-        name="inventory"
-        selection={ TABLE_SELECTION }
-        states={ TABLE_STATES }
-        cols={ TABLE_COLS }
-        rows={ TABLE_ROWS }
-        filters={ TABLE_FILTERS }
-        pagination= { TABLE_PAGINATION }
-        search={ TABLE_SEARCH }
-        extraActions={ TABLE_EXTRA_ACTIONS }
-      >
-        <EmptyContent>
-          { t('inventory:empty') }
-        </EmptyContent>
-      </Table>
+      <InventoryReportActions filters={ filters } report={ savedReport } onSaved={ onReportSaved } disabled={ isLoading || Boolean(error) }>
+        { reportActions => <Table
+          key={ `${page}:${pageSize}:${selectionReset}` }
+          name="inventory"
+          selection={ TABLE_SELECTION }
+          states={ TABLE_STATES }
+          cols={ TABLE_COLS }
+          rows={ TABLE_ROWS }
+          filters={ TABLE_FILTERS }
+          pagination= { TABLE_PAGINATION }
+          search={ TABLE_SEARCH }
+          extraActions={ [...TABLE_EXTRA_ACTIONS, ...reportActions] }
+        >
+          <EmptyContent>
+            { t('inventory:empty') }
+          </EmptyContent>
+        </Table> }
+      </InventoryReportActions>
       { isMapDialogOpen && <InventoryMapDialog
         userId={ user?.id }
         filters={ filters }

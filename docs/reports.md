@@ -4,10 +4,16 @@ El propietario puede guardar combinaciones de filtros del inventario con un nomb
 
 ## Uso
 
-1. En `/inventory`, selecciona una pestaña y aplica filtros o busca un código.
+1. En `/inventory`, aplica filtros, busca un código o selecciona una pestaña de revisión distinta de Todos.
 2. Pulsa **Guardar vista**, escribe un nombre y guarda.
 3. En **Reportes → Inventario** (`/reports/inventory`), abre una vista, renómbrala, elimínala o descarga su Excel.
 4. Una vista se abre en `/reports/inventory/:reportId`. Puedes ajustar los filtros y pulsar **Guardar cambios de la vista**, o **Guardar como nueva** para crear una copia.
+
+Las acciones están dentro de la barra de la tabla. **Descargar Excel** está disponible con o sin filtros. **Guardar vista** aparece únicamente si hay una selección personalizada: búsqueda, filtros restrictivos o una pestaña de revisión. Los valores generales por defecto, el número de página y el tamaño de página no habilitan el guardado.
+
+En una vista guardada, **Guardar cambios de la vista** aparece únicamente cuando cambia su configuración. Reordenar las mismas selecciones o seleccionar todos los valores de un filtro no se considera un cambio efectivo. Se puede guardar la eliminación de filtros de una vista existente, pero no crear ni copiar una vista nueva sin filtros.
+
+Los botones se muestran directamente cuando caben. Si el ancho disponible en la barra no alcanza, se agrupan en un Dropdown de HeroUI llamado **Acciones**. En móvil siempre se usa este menú. El cálculo responde al ancho real del contenedor, incluidos cambios de tamaño de la ventana y de la barra lateral. La medición de botones no expone controles duplicados al teclado o a lectores de pantalla. Durante la exportación se muestra progreso y se bloquea la repetición de la descarga.
 
 El estado de revisión de la pestaña original se conserva. En la vista guardada puede modificarse desde los filtros. Cambiar filtros no sobrescribe la vista automáticamente. La exportación desde una vista abierta usa sus filtros actuales, aunque todavía no se hayan guardado; desde la lista usa la configuración guardada.
 
@@ -56,7 +62,7 @@ pnpm lint
 pnpm build
 ```
 
-Las pruebas Node cubren serialización y validación de filtros, versiones, búsqueda y estado de revisión, recorrido de varios lotes, límites y fallos de exportación, y lectura del Excel generado para comprobar hojas, tipos numéricos, rangos de días, idioma y exclusión de tokens.
+Las pruebas Node cubren serialización y validación de filtros, versiones, búsqueda y estado de revisión, detección de filtros efectivos y comparación de selecciones sin depender de su orden, recorrido de varios lotes, límites y fallos de exportación, y lectura del Excel generado para comprobar hojas, tipos numéricos, rangos de días, idioma y exclusión de tokens.
 
 `supabase/verification/saved_reports.sql` prueba en una transacción con usuarios generados: CRUD propio, aislamiento entre owners, propiedad inmutable, escrituras obsoletas, rechazo de configuración inválida, cuentas advertiser/admin/inactivas, metadata editable y acceso anónimo. Todos los datos de prueba se revierten con ROLLBACK. Se ejecuta con una conexión privilegiada; no reproduce el historial de migraciones.
 

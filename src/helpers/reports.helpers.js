@@ -49,6 +49,28 @@ export function readReportConfiguration(configuration) {
   return reportConfiguration(configuration.filters);
 }
 
+export function hasInventoryReportFilters(filters) {
+  return Object.entries(normalizeReportFilters(filters)).some(([key, value]) => {
+    if (key === 'search') return Boolean(value);
+    if (value === null) return false;
+    const defaults = ENUM_FILTERS[key];
+    return !defaults || defaults.some(item => !value.includes(item));
+  });
+}
+
+export function reportConfigurationsEqual(left, right) {
+  const canonical = configuration => {
+    const normalized = readReportConfiguration(configuration);
+    for (const [key, value] of Object.entries(normalized.filters)) {
+      if (Array.isArray(value)) {
+        normalized.filters[key] = ENUM_FILTERS[key]?.every(item => value.includes(item)) ? null : [...value].sort();
+      }
+    }
+    return JSON.stringify(normalized);
+  };
+  return canonical(left) === canonical(right);
+}
+
 export function normalizeReportName(name) {
   if (typeof name !== 'string' || !name.trim() || [...name.trim()].length > 120) {
     throw new Error('INVALID_REPORT_NAME');

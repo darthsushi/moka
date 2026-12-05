@@ -16,6 +16,7 @@ import { useEscapeKey } from '@/hooks/contexts';
 
 import Icon from '../icons/Icon.ui';
 import TableSkeleton from './elements/TableSkeleton';
+import TableExtraActions from './elements/TableExtraActions';
 import FiltersList from '../filters/FiltersList.ui';
 import SearchInput from '../filters/SearchInput.ui';
 import NavBar from '../navbar/NavBar.ui';
@@ -442,31 +443,8 @@ function Table({
             }
           </Animations.DoubleCard>
         </div>
-        <div data-table-right-actions className="col-span-1 flex flex-wrap items-center justify-end gap-1 sm:h-full">
-          { not(isSelectionModeActive) &&
-            normalizedExtraActions.map(({
-              displayText,
-              iconFilled,
-              iconName,
-              isIconOnly,
-              onPress,
-              variant,
-              isDisabled
-            }, index) => {
-              return (
-                <Button
-                  key={ index }
-                  onPress={ onPress }
-                  isIconOnly={ isIconOnly }
-                  variant={ variant }
-                  isDisabled={ normalizedStates.isFechingData || isSelectionModeActive || isDisabled }
-                >
-                  { isNotNil(iconName) && <Icon filled={ iconFilled } name={ iconName } /> }
-                  { not(isIconOnly) && displayText }
-                </Button>
-              )
-            })
-          }
+        <div data-table-right-actions className="col-span-1 flex min-w-0 items-center justify-end gap-1 sm:h-full">
+          { !isSelectionModeActive && <TableExtraActions actions={ normalizedExtraActions } disabled={ normalizedStates.isFechingData } /> }
           { selectionType !== 'none' && !normalizedStates.isFechingData && (isSelectionModeActive || normalizedRows.length >= 2) &&
             <Button
               variant={ isSelectionModeActive ? 'danger' : 'ghost' }

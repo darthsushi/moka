@@ -90,7 +90,8 @@
     "logOut": "Cerrar sesión",
     "becomeOwner": "Publica tus espacios",
     "newPlacement": "Nuevo espacio",
-    "findLocation": "Buscar ubicación"
+    "findLocation": "Buscar ubicación",
+    "moreActions": "Acciones"
   },
   "language": {
     "choose": "Selecciona tu idioma"
@@ -122,7 +123,8 @@
     "REPORT_NOT_FOUND": "La vista no existe o no tienes acceso.",
     "REPORT_OWNER_REQUIRED": "Se requiere una cuenta de propietario activa.",
     "REPORT_EXPORT_CHANGED": "El inventario cambió durante la exportación. Inténtalo de nuevo.",
-    "REPORT_EXPORT_TOO_LARGE": "La exportación supera el límite de 10,000 espacios o 100,000 caras. Reduce los resultados con filtros."
+    "REPORT_EXPORT_TOO_LARGE": "La exportación supera el límite de 10,000 espacios o 100,000 caras. Reduce los resultados con filtros.",
+    "REPORT_FILTERS_REQUIRED": "Aplica filtros o una búsqueda antes de guardar una vista nueva."
   },
   "pagination": {
     "range": "Mostrando {{start}} a {{end}} de {{total}} resultados",
