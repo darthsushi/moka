@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { reviewHubService } from './review-hub.service';
 import { requireReportOwner } from './reports.service';
+import { loadStaffDashboard } from '../helpers/staff-dashboard.helpers.js';
 import { collectOwnerInventorySummary } from '../helpers/owner-dashboard.helpers.js';
 
 export const dashboardService = {
@@ -28,27 +29,5 @@ export const dashboardService = {
     return { ...summary, items: items.data ?? [] };
   },
 
-  async review(isAdmin) {
-    const request = (tab, status = '') => reviewHubService.list({
-      tab, status, search: '', page: 1, pageSize: 5, onlyOrphaned: true
-    });
-    const [unassigned, minePending, mineReviewing, reassign] = await Promise.all([
-      request('unassigned'),
-      request('mine', 'pending'),
-      request('mine', 'in_review'),
-      isAdmin ? request('reassign') : Promise.resolve(null)
-    ]);
-    return {
-      unassigned: unassigned.total,
-      minePending: minePending.total,
-      mineReviewing: mineReviewing.total,
-      reassign: reassign?.total,
-      items: [
-        ...mineReviewing.rows.map(item => ({ ...item, queue: 'mine' })),
-        ...minePending.rows.map(item => ({ ...item, queue: 'mine' })),
-        ...unassigned.rows.map(item => ({ ...item, queue: 'unassigned' })),
-        ...(reassign?.rows ?? []).map(item => ({ ...item, queue: 'reassign' }))
-      ].filter((item, index, all) => all.findIndex(other => other.id === item.id) === index).slice(0, 5)
-    };
-  }
+  staff: (role, options) => loadStaffDashboard(reviewHubService.list, role, options)
 };
