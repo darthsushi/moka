@@ -1,56 +1,77 @@
-# Inventory reports — implementation checkpoint
+# Vistas guardadas y reportes de inventario
 
-Status: database implemented and verified; frontend delivery blocked by the execution environment going offline. This branch is **not ready for an end-to-end feature review or merge**.
+El propietario puede guardar combinaciones de filtros del inventario con un nombre, volver a consultarlas y descargar sus resultados como Excel. Las vistas son privadas y consultan información actualizada: no son instantáneas históricas ni archivos almacenados.
 
-Base: develop at `3f98e95755f71ffb94aa04b41494e8af72fd4146`.
+## Uso
 
-## Delivered on this branch
+1. En `/inventory`, selecciona una pestaña y aplica filtros o busca un código.
+2. Pulsa **Guardar vista**, escribe un nombre y guarda.
+3. En **Reportes → Inventario** (`/reports/inventory`), abre una vista, renómbrala, elimínala o descarga su Excel.
+4. Una vista se abre en `/reports/inventory/:reportId`. Puedes ajustar los filtros y pulsar **Guardar cambios de la vista**, o **Guardar como nueva** para crear una copia.
 
-- Exact SQL recovered from the live Supabase migration ledger, with filenames matching its applied versions.
-- `saved_reports`: private live inventory filter presets with name, report type, versioned configuration and timestamps.
-- Strict configuration validation and limited column grants. Ownership cannot be reassigned by clients.
-- RLS requires the authenticated user's own record, owner role and active profile.
-- Role checks reuse `private.user_has_any_role`; profile status uses the already readable `id` and `status` columns. No profile grants were broadened and no SECURITY DEFINER function was added.
-- Update timestamps support optimistic concurrency.
-- SQL verification uses generated test users in a transaction and rolls every fixture back.
+El estado de revisión de la pestaña original se conserva. En la vista guardada puede modificarse desde los filtros. Cambiar filtros no sobrescribe la vista automáticamente. La exportación desde una vista abierta usa sus filtros actuales, aunque todavía no se hayan guardado; desde la lista usa la configuración guardada.
 
-Both migrations are already applied to the connected Supabase project. Do not replay them there. Historical migration gaps still exist; do not reset or rebuild the project from the repository history.
+El menú y las rutas requieren rol `owner`. Las operaciones comprueban que el perfil siga activo y conserve el rol. Admin/moderator no reciben acceso al inventario ni a estos reportes por su rol de moderación.
 
-## Verification
+## Persistencia y permisos
 
-The checked-in `supabase/verification/saved_reports.sql` passed against the live database:
-owner create/read/update/delete, cross-owner isolation, immutable ownership, stale-write protection, invalid configuration rejection, advertiser/admin/inactive account denial, editable user_metadata not granting access, and anonymous denial.
+`public.saved_reports` guarda `user_id`, nombre, tipo `inventory`, configuración versionada, y fechas. La configuración contiene filtros técnicos y orden de consulta (`created_at DESC, id DESC`), sin traducciones, SQL, paginación ni resultados.
 
-Security advisors still report the two pre-existing warnings:
-- [Authenticated execution of get_profile SECURITY DEFINER](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
-- [Leaked password protection disabled](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
+- La base valida la versión, claves, tipos, enums y límites de filtros/nombre.
+- Los clientes solo pueden insertar sus propias vistas y modificar nombre/configuración. No pueden reasignar propietario, cambiar IDs ni establecer timestamps.
+- RLS restringe SELECT/INSERT/UPDATE/DELETE al propietario autenticado con rol owner y perfil activo.
+- Las comprobaciones de rol reutilizan `private.user_has_any_role`. Los perfiles tienen permisos por columna: `roles` no es legible directamente por el cliente. El frontend reutiliza `profileService.getProfile`, sin ampliar grants.
+- No se añadieron funciones `SECURITY DEFINER`. Las funciones de validación y timestamp son `SECURITY INVOKER` con `search_path` vacío.
+- Actualizar o eliminar incluye `updated_at` como control de concurrencia. Si otra sesión cambió la vista, se pide recargar antes de continuar.
+- La consulta del inventario se limita al usuario actual y excluye espacios `withdrawn`, además de respetar RLS. Los filtros guardados nunca conceden nuevos permisos.
 
-No new security-advisor warnings were returned after these migrations.
+Migraciones aplicadas al proyecto conectado:
 
-## Frontend recovery and remaining work
+- `20261204232023_inventory_saved_reports.sql`
+- `20261205000303_fix_saved_reports_role_access.sql`
 
-The executor became unavailable before local frontend changes could be pushed. Consequently **this remote branch does not yet contain the reports interface or Excel export**.
+Los archivos coinciden con las versiones y sentencias del historial desplegado. No se deben reaplicar allí. Las diferencias históricas anteriores entre repositorio y Supabase siguen pendientes; no ejecutar reset ni reconstruir la base con este historial incompleto.
 
-Local implementation before the interruption included owner-only Reports routes, saving inventory filters including review tabs, named views, rename/copy/delete, paginated view listing, and XLSX export of all matching results into Summary, Placements and Faces sheets. ExcelJS 4.4.0 was pinned with a pnpm lockfile update and loaded on export. Localization used a new reports namespace in Spanish and English.
+## Excel
 
-Before interruption, lint, i18n validation, 13 Node tests and build passed for the local implementation. Those results do not certify this checkpoint as a completed feature. A subsequent module separation and final integration checks still need verification.
+ExcelJS `4.4.0` está fijado en `package.json` y `pnpm-lock.yaml` y se carga dinámicamente al exportar. El archivo `.xlsx` contiene tres hojas, traducidas al idioma seleccionado al iniciar la descarga:
 
-When recovering or rebuilding:
-1. Restore the frontend changes and their pnpm lockfile together; do not introduce TypeScript.
-2. Fix the frontend owner check to reuse `profileService.getProfile(userId)`. Direct SELECT of `profiles.roles` is intentionally not granted.
-3. Scope loaded reports by account, route ID, page and page size so a list response cannot render as a report during navigation.
-4. Compare normalized report configurations when detecting unsaved changes; JSONB object key order differs from JavaScript insertion order.
-5. Ensure Reports navigation stays active on nested routes.
-6. Verify save, reload, rename, copy, delete, account isolation, language changes and mobile layouts.
-7. Rerun `pnpm check:i18n`, `pnpm test`, `pnpm lint`, `pnpm build` and the SQL verification.
-8. Push the completed feature to this branch for user review. Do not merge develop/main without explicit approval.
+- **Resumen:** nombre, filtros, inicio de generación en UTC, moneda y cantidades.
+- **Espacios:** una fila por espacio, con código, tipo, ubicación, caras, altura, visibilidad y estados.
+- **Caras:** una fila por cara, vinculada al código del espacio, con dimensiones, precio por periodo y días.
 
-## Agreed product behavior
+Los importes son números en MXN; cambiar idioma no convierte la moneda. `[15,31)` se muestra como días 15–30. El texto del usuario se escribe como texto, nunca como fórmula. No se exportan tokens de enlace compartido.
 
-Views store filter configurations, not result snapshots, page numbers or generated Excel files. Opening a view queries current owner inventory, excluding withdrawn spaces. Changes are persisted only through an explicit save.
+Se consultan todos los resultados filtrados, sin limitarse a la página visible. Se comparte la lógica de filtros con el listado de inventario y se recorren lotes mediante cursor compuesto, incluso si la API devuelve lotes más pequeños que los solicitados. La descarga se cancela si cambia la cuenta durante la operación.
 
-Export includes all filtered matches, not only the visible page. Separate placement and face sheets preserve each face's dimensions, period price in MXN, and inclusive display of half-open day ranges. Never export share tokens. Preserve numeric prices and write user text as text, not spreadsheet formulas.
+Esta primera versión admite hasta 10,000 espacios y 100,000 caras. Si se supera el límite o se detectan caras incompletas, muestra un error sin descargar un archivo parcial. La exportación se realiza en el navegador y no conserva una instantánea transaccional: los datos pueden cambiar mientras se consultan los lotes. Para grandes volúmenes o reportes históricos se requerirá otro flujo.
 
-The initial browser export design limits output to 10,000 placements or 100,000 faces, reporting an error instead of silently truncating. Paginated exports are live reads rather than a transaction-wide historical snapshot; disclose that data can change while exporting.
+## Verificación
 
-No geographical-zone feature was requested; “Espacios en el poniente” was only an example of a user-defined name.
+```bash
+pnpm install --frozen-lockfile
+pnpm check:i18n
+pnpm test
+pnpm lint
+pnpm build
+```
+
+Las pruebas Node cubren serialización y validación de filtros, versiones, búsqueda y estado de revisión, recorrido de varios lotes, límites y fallos de exportación, y lectura del Excel generado para comprobar hojas, tipos numéricos, rangos de días, idioma y exclusión de tokens.
+
+`supabase/verification/saved_reports.sql` prueba en una transacción con usuarios generados: CRUD propio, aislamiento entre owners, propiedad inmutable, escrituras obsoletas, rechazo de configuración inválida, cuentas advertiser/admin/inactivas, metadata editable y acceso anónimo. Todos los datos de prueba se revierten con ROLLBACK. Se ejecuta con una conexión privilegiada; no reproduce el historial de migraciones.
+
+La prueba en navegador con respuestas de API simuladas pasó guardado desde pestaña de revisión, edición explícita de filtros, navegación lista/detalle, recarga, renombrado, copia, eliminación, descarga XLSX, cambio de idioma, controles en móvil y bloqueo de rutas para advertiser/admin. No sustituye una prueba completa con una sesión real del propietario y sus datos.
+
+Comprobación manual de integración:
+
+1. Con un owner activo, guarda filtros desde cada pestaña y comprueba la vista tras recargar.
+2. Cambia filtros sin guardar, revisa el aviso y descarga; guarda después y comprueba que el aviso desaparece.
+3. Renombra, guarda una copia y elimina sin afectar los espacios.
+4. Comprueba otro owner, cuentas sin rol owner y un perfil inactivo.
+5. Exporta más de una página; valida filas, caras, precios y días.
+6. Cambia entre español e inglés y revisa escritorio/móvil.
+
+Los asesores de seguridad después de las migraciones no añadieron advertencias. Persisten dos advertencias previas, fuera del alcance de esta función:
+
+- [Ejecución autenticada de get_profile como SECURITY DEFINER](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
+- [Protección contra contraseñas filtradas desactivada](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).

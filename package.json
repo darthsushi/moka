@@ -19,6 +19,7 @@
     "@react-aria/utils": "3.34.1",
     "@supabase/supabase-js": "2.107.0",
     "@tailwindcss/vite": "4.3.0",
+    "exceljs": "4.4.0",
     "i18next": "26.4.4",
     "mapbox-gl": "^3.29.0",
     "motion": "12.42.2",

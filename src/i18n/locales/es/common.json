@@ -21,7 +21,8 @@
     "reviewHub": "Centro de revisión",
     "settings": "Configuración",
     "test-lab": "Laboratorio de pruebas",
-    "placement-manager": "Nuevo espacio"
+    "placement-manager": "Nuevo espacio",
+    "reports": "Reportes"
   },
   "pages": {
     "inventory": "Inventario",
@@ -113,7 +114,15 @@
     "same_password": "La nueva contraseña debe ser diferente de la anterior.",
     "otp_expired": "El enlace ha caducado. Solicita uno nuevo.",
     "over_request_rate_limit": "Has realizado demasiados intentos. Espera un momento y vuelve a intentarlo.",
-    "BULK_UPDATE_FAILED": "Se actualizaron {{updated}} espacios; no se pudieron actualizar {{failed}}."
+    "BULK_UPDATE_FAILED": "Se actualizaron {{updated}} espacios; no se pudieron actualizar {{failed}}.",
+    "INVALID_REPORT_FILTERS": "Los filtros de esta vista no son válidos.",
+    "UNSUPPORTED_REPORT_VERSION": "Esta versión de la vista no es compatible.",
+    "INVALID_REPORT_NAME": "Escribe un nombre de entre 1 y 120 caracteres.",
+    "REPORT_CONFLICT": "La vista cambió o ya no está disponible. Actualiza la página antes de continuar.",
+    "REPORT_NOT_FOUND": "La vista no existe o no tienes acceso.",
+    "REPORT_OWNER_REQUIRED": "Se requiere una cuenta de propietario activa.",
+    "REPORT_EXPORT_CHANGED": "El inventario cambió durante la exportación. Inténtalo de nuevo.",
+    "REPORT_EXPORT_TOO_LARGE": "La exportación supera el límite de 10,000 espacios o 100,000 caras. Reduce los resultados con filtros."
   },
   "pagination": {
     "range": "Mostrando {{start}} a {{end}} de {{total}} resultados",

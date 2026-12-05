@@ -21,7 +21,8 @@
     "reviewHub": "Review Hub",
     "settings": "Settings",
     "test-lab": "Test Lab",
-    "placement-manager": "New placement"
+    "placement-manager": "New placement",
+    "reports": "Reports"
   },
   "pages": {
     "inventory": "Inventory",
@@ -113,7 +114,15 @@
     "same_password": "Your new password must be different from the old one.",
     "otp_expired": "The link has expired. Request a new one.",
     "over_request_rate_limit": "Too many attempts. Wait a moment and try again.",
-    "BULK_UPDATE_FAILED": "Updated {{updated}} placements; {{failed}} could not be updated."
+    "BULK_UPDATE_FAILED": "Updated {{updated}} placements; {{failed}} could not be updated.",
+    "INVALID_REPORT_FILTERS": "This view contains invalid filters.",
+    "UNSUPPORTED_REPORT_VERSION": "This view version is not supported.",
+    "INVALID_REPORT_NAME": "Enter a name between 1 and 120 characters.",
+    "REPORT_CONFLICT": "The view changed or is no longer available. Reload before continuing.",
+    "REPORT_NOT_FOUND": "The view does not exist or you do not have access.",
+    "REPORT_OWNER_REQUIRED": "An active owner account is required.",
+    "REPORT_EXPORT_CHANGED": "Inventory changed during export. Please try again.",
+    "REPORT_EXPORT_TOO_LARGE": "The export exceeds 10,000 placements or 100,000 faces. Use filters to reduce the results."
   },
   "pagination": {
     "range": "Showing {{start}} to {{end}} of {{total}} results",

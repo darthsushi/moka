@@ -635,6 +635,42 @@ const getPublicPlacementPageInView = async ({
   };
 };
 
+const applyInventoryFilters = (query, filters) => {
+  const {
+    search = '',
+    faceCount = null,
+    city = null,
+    state = null,
+    country = null,
+    owner_status = null,
+    review_status = null,
+    visibility = null,
+    type = null
+  } = filters;
+
+  const normalizedSearch = typeof search === 'string'
+    ? search.trim().toUpperCase()
+    : '';
+  const normalizedFaceCounts = normalizeFaceCounts(faceCount);
+
+  if (normalizedSearch) {
+    query = FULL_PLACEMENT_CODE_PATTERN.test(normalizedSearch)
+      ? query.eq('code', normalizedSearch)
+      : query.ilike('code', `%${normalizedSearch}%`);
+  }
+
+  query = applyListFilter(query, 'face_count', normalizedFaceCounts);
+  query = applyListFilter(query, 'city', city);
+  query = applyListFilter(query, 'state', state);
+  query = applyListFilter(query, 'country', country);
+  query = applyListFilter(query, 'owner_status', owner_status);
+  query = applyListFilter(query, 'review_status', review_status);
+  query = applyListFilter(query, 'visibility', visibility);
+  query = applyListFilter(query, 'type', type);
+
+  return query;
+};
+
 export const placementsService = {
   async getPlacementForEdit(id, userId) {
     if (!UUID_PATTERN.test(id ?? '') || !userId) return null;
@@ -899,23 +935,6 @@ export const placementsService = {
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
-    const {
-      search = '',
-      faceCount = null,
-      city = null,
-      state = null,
-      country = null,
-      owner_status = null,
-      review_status = null,
-      visibility = null,
-      type = null
-    } = filters;
-
-    const normalizedSearch = typeof search === 'string'
-      ? search.trim().toUpperCase()
-      : '';
-    const normalizedFaceCounts = normalizeFaceCounts(faceCount);
-
     let query = supabase
       .from('placements')
       .select(`
@@ -953,20 +972,7 @@ export const placementsService = {
 
     query = query.eq('user_id', userId).neq('owner_status', 'withdrawn');
 
-    if (normalizedSearch) {
-      query = FULL_PLACEMENT_CODE_PATTERN.test(normalizedSearch)
-        ? query.eq('code', normalizedSearch)
-        : query.ilike('code', `%${normalizedSearch}%`);
-    }
-
-    query = applyListFilter(query, 'face_count', normalizedFaceCounts);
-    query = applyListFilter(query, 'city', city);
-    query = applyListFilter(query, 'state', state);
-    query = applyListFilter(query, 'country', country);
-    query = applyListFilter(query, 'owner_status', owner_status);
-    query = applyListFilter(query, 'review_status', review_status);
-    query = applyListFilter(query, 'visibility', visibility);
-    query = applyListFilter(query, 'type', type);
+    query = applyInventoryFilters(query, filters);
 
     const { data, error, count } = await query
       .order('created_at', { ascending: false })
@@ -984,6 +990,21 @@ export const placementsService = {
       pageSize,
       totalPages: Math.ceil(total / pageSize)
     };
+  },
+
+  async getInventoryExportPage({ userId, filters, cursor }) {
+    if (!userId) throw new Error('USER_ID_REQUIRED');
+    let query = supabase.from('placements').select(`
+      id, code, type, latitude, longitude, structure_height, face_count, country, state, city,
+      display_name, description, visibility, owner_status, review_status, created_at, updated_at,
+      faces:placement_faces(id, display_width, display_height, period_price, day_range)
+    `).eq('user_id', userId).neq('owner_status', 'withdrawn');
+    query = applyInventoryFilters(query, filters);
+    query = applyPublicCursor(query, cursor);
+    const { data, error } = await query.order('created_at', { ascending: false })
+      .order('id', { ascending: false }).limit(500);
+    if (error) throw error;
+    return data ?? [];
   },
 
   async getInventoryPlacementsInView({ userId, bounds, filters = {}, limit = 500 } = {}) {

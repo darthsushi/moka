@@ -26,6 +26,14 @@ const MODULES = {
     requiresAuth: true,
     roles: [PROFILES.ROLES.OWNER]
   },
+  REPORTS: {
+    id: 'reports',
+    path: '/reports',
+    label: 'REPORTS',
+    icon: 'bar-chart',
+    requiresAuth: true,
+    roles: [PROFILES.ROLES.OWNER]
+  },
   REVIEW_HUB: {
     id: 'review-hub',
     path: '/review-hub',

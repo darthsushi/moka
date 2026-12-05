@@ -139,7 +139,7 @@ function SideBar() {
                 {
                   navigationItems.map(item => {
                     const label = t(`common:sidebar.${item.id === 'review-hub' ? 'reviewHub' : item.id}`);
-                    const isActive = location.pathname === item.path;
+                    const isActive = (location.pathname === item.path || (item.id === 'reports' && location.pathname.startsWith('/reports/')));
 
                     return (
                       <ListBox.Item

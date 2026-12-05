@@ -22,6 +22,8 @@ import {
 // TODO: Deberiamos cambiar de lugar?
 import PlacementDetailsDialog from '@/components/views/home/catalog/PlacementDetailsDialog';
 
+import Reports from '@/components/views/reports/Reports.view';
+
 import './App.css';
 
 function App() {
@@ -66,6 +68,13 @@ function App() {
             </Route>
           </Route>
           
+          <Route element={ <ProtectedRoute /> }>
+            <Route element={ <RoleRoute allowedRoles={ MODULES.REPORTS.roles } /> }>
+              <Route path="reports" element={ <Navigate to="/reports/inventory" replace /> } />
+              <Route path="reports/inventory" element={ <Reports /> } />
+              <Route path="reports/inventory/:reportId" element={ <Reports /> } />
+            </Route>
+          </Route>
           <Route element={ <ProtectedRoute /> }>
             <Route element={
               <RoleRoute allowedRoles={ MODULES.REVIEW_HUB.roles } />

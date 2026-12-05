@@ -17,6 +17,8 @@ import DetailsCell from './table-elements/DetailsCell';
 import LocationCell from './table-elements/LocationCell';
 import StatusCell from './table-elements/StatusCell';
 import InventoryMapDialog from './InventoryMapDialog';
+import InventoryReportActions from '../../reports/InventoryReportActions';
+import { readReportConfiguration } from '@/helpers/reports.helpers';
 
 const OWNER_STATUSES = ['active', 'paused'];
 const PLACEMENT_TYPES = ['UNIPOLE_BILLBOARD', 'HAND_PAINTED_MURAL', 'BARRICADE', 'BUILDING_WRAP'];
@@ -30,9 +32,11 @@ const INITIAL_FILTERS = {
   type: PLACEMENT_TYPES
 };
 
-function InventoryTable({ reviewStatuses }) {
+function InventoryTable({ reviewStatuses, savedReport = null, onReportSaved }) {
   const { t } = useTranslation();
-  const initialFilters = useMemo(() => ({ ...INITIAL_FILTERS, review_status: reviewStatuses }), [reviewStatuses]);
+  const initialFilters = useMemo(() => savedReport
+    ? readReportConfiguration(savedReport.configuration).filters
+    : ({ ...INITIAL_FILTERS, review_status: reviewStatuses }), [reviewStatuses, savedReport]);
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -255,6 +259,14 @@ function InventoryTable({ reviewStatuses }) {
           }))
         }
       ].filter(({ options }) => options.length > 0),
+      ...(savedReport ? [{
+        name: 'review_status',
+        translationKey: 'placements:fields.reviewStatus',
+        initialValues: ['pending', 'in_review', 'approved', 'suspended', 'rejected'],
+        options: ['pending', 'in_review', 'approved', 'suspended', 'rejected'].map(value => ({
+          id: value, translationKey: `placements:reviewStatuses.${value}`
+        }))
+      }] : []),
       {
         name: 'type',
         translationKey: 'placements:fields.type',
@@ -324,8 +336,8 @@ function InventoryTable({ reviewStatuses }) {
     isFechingData: isLoading,
     errorObject: error,
     updateContent: refreshInventory,
-    isEmpty,
-    hasNoMatches
+    isEmpty: savedReport ? false : isEmpty,
+    hasNoMatches: savedReport ? !isLoading && !error && placements.length === 0 : hasNoMatches
   };
   const TABLE_SELECTION = {
     type: 'multiple',
@@ -380,6 +392,7 @@ function InventoryTable({ reviewStatuses }) {
 
   return (
     <>
+      <InventoryReportActions filters={ filters } report={ savedReport } onSaved={ onReportSaved } disabled={ isLoading || Boolean(error) } />
       { filterOptionsError && <p role="alert" className="p-2 text-danger">{ translateError(t, filterOptionsError, 'inventory:errors.filters') }</p> }
       { actionError && <p role="alert" className="p-2 text-danger">{ translateError(t, actionError, 'inventory:errors.update') }</p> }
       { copyFeedback && <p role="status" className="p-2 text-sm">{ t(copyFeedback) }</p> }

@@ -356,11 +356,11 @@ function Table({
 
   return (
     <>
-      <NavBar contentClassName="grid grid-cols-2 gap-1">
-        <div data-table-left-actions className="w-full h-full">
+      <NavBar autoHeight contentClassName="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div data-table-left-actions className="w-full min-w-0 sm:h-full">
           <Animations.DoubleCard
             animationId={ isSelectionModeActive ? 'selection-mode' : 'table-options' }
-            className="col-span-1 h-full flex items-center gap-2"
+            className="col-span-1 flex flex-wrap items-center gap-2 sm:h-full"
           >
             {
               isSelectionModeActive ?
@@ -442,7 +442,7 @@ function Table({
             }
           </Animations.DoubleCard>
         </div>
-        <div data-table-right-actions className="col-span-1 h-full flex items-center justify-end gap-1">
+        <div data-table-right-actions className="col-span-1 flex flex-wrap items-center justify-end gap-1 sm:h-full">
           { not(isSelectionModeActive) &&
             normalizedExtraActions.map(({
               displayText,

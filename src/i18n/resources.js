@@ -1,3 +1,5 @@
+import esReports from './locales/es/reports.json' with { type: 'json' };
+import enReports from './locales/en/reports.json' with { type: 'json' };
 import esCommon from './locales/es/common.json' with { type: 'json' };
 import esAuth from './locales/es/auth.json' with { type: 'json' };
 import esPlacements from './locales/es/placements.json' with { type: 'json' };
@@ -14,6 +16,6 @@ import enSettings from './locales/en/settings.json' with { type: 'json' };
 import enValidation from './locales/en/validation.json' with { type: 'json' };
 
 export default {
-  es: { common: esCommon, auth: esAuth, placements: esPlacements, inventory: esInventory, reviewHub: esReviewhub, settings: esSettings, validation: esValidation },
-  en: { common: enCommon, auth: enAuth, placements: enPlacements, inventory: enInventory, reviewHub: enReviewhub, settings: enSettings, validation: enValidation },
+  es: { reports: esReports, common: esCommon, auth: esAuth, placements: esPlacements, inventory: esInventory, reviewHub: esReviewhub, settings: esSettings, validation: esValidation },
+  en: { reports: enReports, common: enCommon, auth: enAuth, placements: enPlacements, inventory: enInventory, reviewHub: enReviewhub, settings: enSettings, validation: enValidation },
 };
