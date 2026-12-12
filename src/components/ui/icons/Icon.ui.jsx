@@ -123,7 +123,7 @@ function Icon({ name, filled }) {
     'upload-image': UploadImage,
     'verified': Verified,
     'visibility': Visibility,
-    'visibility_off': VisibilityOff
+    'visibility-off': VisibilityOff
   };
 
   const CurrentIcon =  SGVS[name];

@@ -17,8 +17,11 @@ import DetailsCell from './table-elements/DetailsCell';
 import LocationCell from './table-elements/LocationCell';
 import StatusCell from './table-elements/StatusCell';
 import InventoryMapDialog from './InventoryMapDialog';
+import InventoryReportActions from '../../reports/InventoryReportActions';
+import { readReportConfiguration } from '@/helpers/reports.helpers';
 
 const OWNER_STATUSES = ['active', 'paused'];
+const REVIEW_STATUSES = ['pending', 'in_review', 'approved', 'suspended', 'rejected'];
 const PLACEMENT_TYPES = ['UNIPOLE_BILLBOARD', 'HAND_PAINTED_MURAL', 'BARRICADE', 'BUILDING_WRAP'];
 
 const INITIAL_FILTERS = {
@@ -30,9 +33,12 @@ const INITIAL_FILTERS = {
   type: PLACEMENT_TYPES
 };
 
-function InventoryTable({ reviewStatuses }) {
+function InventoryTable({ reviewStatuses, savedReport = null, onReportSaved, entryFilters = null }) {
   const { t } = useTranslation();
-  const initialFilters = useMemo(() => ({ ...INITIAL_FILTERS, review_status: reviewStatuses }), [reviewStatuses]);
+  const reviewStatusOptions = reviewStatuses ?? REVIEW_STATUSES;
+  const initialFilters = useMemo(() => savedReport
+    ? readReportConfiguration(savedReport.configuration).filters
+    : ({ ...INITIAL_FILTERS, review_status: reviewStatuses }), [reviewStatuses, savedReport]);
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -71,7 +77,8 @@ function InventoryTable({ reviewStatuses }) {
   } = useInventoryPlacements({
     searchDebounceMs: 700,
     initialPageSize: 12,
-    initialFilters
+    initialFilters,
+    presetFilters: entryFilters
   });
   const refreshInventory = () => Promise.all([refetch(), refetchFilterOptions()]);
   const {
@@ -228,6 +235,10 @@ function InventoryTable({ reviewStatuses }) {
       }
     }
   });
+  const resetInventoryFilters = () => {
+    clearFilters();
+    if (entryFilters) navigate({ pathname: '/inventory', hash: location.hash, search: '' }, { replace: true });
+  };
   const TABLE_FILTERS = {
     filters: [
       ...[
@@ -255,6 +266,15 @@ function InventoryTable({ reviewStatuses }) {
           }))
         }
       ].filter(({ options }) => options.length > 0),
+      {
+        name: 'review_status',
+        translationKey: 'placements:fields.reviewStatus',
+        defaultExpended: true,
+        initialValues: reviewStatusOptions,
+        options: reviewStatusOptions.map(value => ({
+          id: value, translationKey: `placements:reviewStatuses.${value}`
+        }))
+      },
       {
         name: 'type',
         translationKey: 'placements:fields.type',
@@ -293,10 +313,10 @@ function InventoryTable({ reviewStatuses }) {
     hasActiveFilters,
     filtersActived: filters,
     isPending: areFilterOptionsLoading,
-    clearFilters,
+    clearFilters: resetInventoryFilters,
     onApplyingFilters: (actualFilters) => {
       if (isNil(actualFilters)) {
-        clearFilters()
+        resetInventoryFilters()
       } else {
         const selection = (name, options) => {
           const selected = actualFilters[name] ?? [];
@@ -305,6 +325,7 @@ function InventoryTable({ reviewStatuses }) {
 
         updateFilters({
           ...actualFilters,
+          review_status: selection('review_status', reviewStatusOptions) ?? reviewStatuses ?? null,
           country: selection('country', countries),
           state: selection('state', states),
           city: selection('city', cities)
@@ -324,8 +345,8 @@ function InventoryTable({ reviewStatuses }) {
     isFechingData: isLoading,
     errorObject: error,
     updateContent: refreshInventory,
-    isEmpty,
-    hasNoMatches
+    isEmpty: savedReport ? false : isEmpty,
+    hasNoMatches: savedReport ? !isLoading && !error && placements.length === 0 : hasNoMatches
   };
   const TABLE_SELECTION = {
     type: 'multiple',
@@ -383,22 +404,24 @@ function InventoryTable({ reviewStatuses }) {
       { filterOptionsError && <p role="alert" className="p-2 text-danger">{ translateError(t, filterOptionsError, 'inventory:errors.filters') }</p> }
       { actionError && <p role="alert" className="p-2 text-danger">{ translateError(t, actionError, 'inventory:errors.update') }</p> }
       { copyFeedback && <p role="status" className="p-2 text-sm">{ t(copyFeedback) }</p> }
-      <Table
-        key={ `${page}:${pageSize}:${selectionReset}` }
-        name="inventory"
-        selection={ TABLE_SELECTION }
-        states={ TABLE_STATES }
-        cols={ TABLE_COLS }
-        rows={ TABLE_ROWS }
-        filters={ TABLE_FILTERS }
-        pagination= { TABLE_PAGINATION }
-        search={ TABLE_SEARCH }
-        extraActions={ TABLE_EXTRA_ACTIONS }
-      >
-        <EmptyContent>
-          { t('inventory:empty') }
-        </EmptyContent>
-      </Table>
+      <InventoryReportActions filters={ filters } report={ savedReport } onSaved={ onReportSaved } disabled={ isLoading || Boolean(error) }>
+        { reportActions => <Table
+          key={ `${page}:${pageSize}:${selectionReset}` }
+          name="inventory"
+          selection={ TABLE_SELECTION }
+          states={ TABLE_STATES }
+          cols={ TABLE_COLS }
+          rows={ TABLE_ROWS }
+          filters={ TABLE_FILTERS }
+          pagination= { TABLE_PAGINATION }
+          search={ TABLE_SEARCH }
+          extraActions={ [...TABLE_EXTRA_ACTIONS, ...reportActions] }
+        >
+          <EmptyContent>
+            { t('inventory:empty') }
+          </EmptyContent>
+        </Table> }
+      </InventoryReportActions>
       { isMapDialogOpen && <InventoryMapDialog
         userId={ user?.id }
         filters={ filters }

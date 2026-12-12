@@ -82,7 +82,7 @@ function PlacementDetails({
         </FieldGroup>
 
         {/* Actions: Buttons */}
-        <Fieldset.Actions className="w-full">
+        <Fieldset.Actions className="w-full bg-background sticky bottom-0 py-3">
           <Button
             variant="tertiary"
             onPress={ previousStep }

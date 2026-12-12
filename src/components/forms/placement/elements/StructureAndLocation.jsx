@@ -359,7 +359,7 @@ function StructureAndLocation({
         </FieldGroup>
 
         {/* Actions: Buttons */}
-        <Fieldset.Actions className="w-full">
+        <Fieldset.Actions className="w-full bg-background sticky bottom-0 py-3">
           <Button
             type="submit"
             size="lg"

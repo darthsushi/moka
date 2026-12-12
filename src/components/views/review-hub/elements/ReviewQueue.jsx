@@ -1,6 +1,7 @@
 import { translateError } from '@/i18n/errors';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, Label, Switch } from '@heroui/react';
 
 import { NavBar, SearchInput, Table, TooltipHelper } from '@/components/ui';
@@ -11,12 +12,14 @@ import ReviewSelect from './ReviewSelect';
 import ReviewAssignmentDialog from './ReviewAssignmentDialog';
 import ReviewPlacementDialog from './ReviewPlacementDialog';
 
-export default function ReviewQueue({ tab, refresh, isAdmin, onCounts }) {
+export default function ReviewQueue({ tab, refresh, isAdmin, onCounts, entryFilters = {} }) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [search, setSearch] = useState(entryFilters.search ?? '');
+  const [status, setStatus] = useState(entryFilters.status ?? '');
   const [page, setPage] = useState(1);
-  const [onlyOrphaned, setOnlyOrphaned] = useState(true);
+  const [onlyOrphaned, setOnlyOrphaned] = useState(entryFilters.onlyOrphaned ?? true);
   const [assignment, setAssignment] = useState(null);
   const [reviewId, setReviewId] = useState(null);
 
@@ -49,7 +52,7 @@ export default function ReviewQueue({ tab, refresh, isAdmin, onCounts }) {
   }));
 
   return <>
-    <NavBar contentClassName="flex flex-row items-center gap-2">
+    <NavBar contentClassName="flex flex-row flex-wrap items-center gap-2">
       <SearchInput
         name={ t('reviewHub:search') }
         onChange={ value => { setSearch(value); setPage(1); } }
@@ -93,7 +96,7 @@ export default function ReviewQueue({ tab, refresh, isAdmin, onCounts }) {
       >
         <div role="status" className="flex flex-col items-center gap-3 px-6 py-14 text-center">
           <p>{ search || status ? t('reviewHub:emptySearch') : t('reviewHub:empty') }</p><p className="text-sm text-muted">{ t('reviewHub:emptyHint') }</p>
-          { (search || status || page > 1) && <Button variant="secondary" onPress={ () => { setSearch(''); setStatus(''); setPage(1); } }>{ t('reviewHub:clearFilters') }</Button> }
+          { (search || status || page > 1) && <Button variant="secondary" onPress={ () => { setSearch(''); setStatus(''); setPage(1); if (location.search) navigate({ pathname: '/review-hub', hash: location.hash, search: '' }, { replace: true }); } }>{ t('reviewHub:clearFilters') }</Button> }
           <Button variant="tertiary" onPress={ refetch }>{ t('common:actions.refresh') }</Button>
         </div>
       </Table>

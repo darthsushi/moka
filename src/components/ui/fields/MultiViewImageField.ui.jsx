@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { fieldError } from '@/i18n/errors';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
@@ -5,14 +6,15 @@ import { useController } from 'react-hook-form';
 import {
   Button,
   Input,
-  Label
+  Label,
+  Tooltip,
 } from '@heroui/react';
 
 import { isNil, isNotNil, noop } from '@/helpers/ramda.helpers';
 
 import Icon from '../icons/Icon.ui';
 import FlatCard from '../containers/FlatCard.ui';
-import { useState } from 'react';
+
 
 const getImageURL = (image) => {
   if (typeof image === 'string') return image;
@@ -22,7 +24,7 @@ const getImageURL = (image) => {
   return null;
 };
 
-function InputImage({ id, label, defaultValue, onChange }) {
+function InputImage({ id, label, defaultValue, placeholder, onChange }) {
   const fileInputRef = useRef(null);
   const [actualImage, setActualImage] = useState(() => {
     if (isNil(defaultValue)) return null;
@@ -43,23 +45,28 @@ function InputImage({ id, label, defaultValue, onChange }) {
     onChange({ [id]: null });
   };
 
-  const test = actualImage || `/assets/utils/formats/${id}.webp`;
-
   return (
     <div id={ id } className="flex flex-col items-center">
-      <button
-        aria-label={ `button input ${label || id}` }
-        id={ `button-upload-${id}` }
-        className="w-37 h-37 flex-none cursor-pointer rounded-4xl bg-cover bg-center bg-no-repeat bg-surface-tertiary p-3"
-        onClick={ (e) => { e.preventDefault(); fileInputRef.current?.click(); } }
-        style={ { backgroundImage: `url(${test})` } }
-      >
-        { isNil(actualImage) &&
-          <div className="w-full text-3xl text-accent-soft h-full flex justify-center items-center border-3 border-dashed border-accent-soft rounded-3xl">
-            <Icon name="add" />
-          </div>
-        }
-      </button>
+      <Tooltip>
+        <Tooltip.Trigger>
+          <button
+            aria-label={ `button input ${label || id}` }
+            id={ `button-upload-${id}` }
+            className="w-37 h-37 flex-none cursor-pointer rounded-4xl bg-cover bg-center bg-no-repeat bg-surface-tertiary p-3"
+            onClick={ (e) => { e.preventDefault(); fileInputRef.current?.click(); } }
+            style={ { backgroundImage: `url(${actualImage || placeholder})` } }
+          >
+            { isNil(actualImage) &&
+              <div className="w-full text-3xl text-accent/60 h-full flex justify-center items-center border-3 border-dashed border-accent/60 rounded-3xl">
+                <Icon name="add" />
+              </div>
+            }
+          </button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>
+          Sube una imagen {/* TODO: Add translation */}
+        </Tooltip.Content>
+      </Tooltip>
       <div className="w-full p-1 flex gap-2 justify-center items-center">
         { isNotNil(actualImage) &&
           <Button
@@ -146,13 +153,14 @@ function MultiViewImageField({
       <FlatCard
         variant="transparent"
         className={ `w-full flex flex-wrap gap-3 ${className} ${ invalid && ' border border-danger' }` }>
-          { ids.map(({ id, label }) => {
+          { ids.map(({ id, label, placeholder }) => {
               return (
               <InputImage
                 key={ id }
                 onChange={ onInputChange }
                 defaultValue={ (field.value || {})[id] || null }
                 id={ id }
+                placeholder={ placeholder }
                 label={ label }
               />)
             })
