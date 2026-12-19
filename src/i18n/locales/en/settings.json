@@ -34,5 +34,37 @@
     "upload": "Upload photo",
     "actions": "Account options",
     "selectedAction": "Selected option: {{action}}"
+  },
+  "pricing": {
+    "heading": "Pricing and commissions",
+    "serviceRates": "Installation and printing rates",
+    "back": "Back to settings",
+    "installation": "Installation",
+    "printing": "Printing",
+    "coverage": "Rates are in Mexican pesos per m². If an area falls outside a service’s ranges, no rate applies.",
+    "addRange": "Add range",
+    "addTitle": "Add range for {{service}}",
+    "editTitle": "Edit range for {{service}}",
+    "minimum": "From (m², inclusive)",
+    "maximum": "To (m², exclusive)",
+    "noMaximum": "No limit",
+    "price": "Rate (MXN per m²)",
+    "boundedArea": "From {{min}} to under {{max}} m²",
+    "fromArea": "{{min}} m² and up",
+    "anyArea": "Any area",
+    "priceValue": "{{price}} per m²",
+    "empty": "There are no ranges for this service yet.",
+    "saved": "Rate saved.",
+    "deleted": "Rate deleted.",
+    "deleteConfirm": "Delete this rate for {{service}}? {{range}}.",
+    "errors": {
+      "load": "Rates could not be loaded.",
+      "save": "The rate could not be saved.",
+      "delete": "The rate could not be deleted.",
+      "bounds": "The upper limit must be greater than the lower limit.",
+      "overlap": "This range overlaps another range for the same service.",
+      "invalidValues": "Check the limits and rate. The rate can have up to two decimal places.",
+      "conflict": "This rate changed or is no longer available. Refresh the panel before continuing."
+    }
   }
 }

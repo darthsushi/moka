@@ -34,5 +34,37 @@
     "upload": "Subir foto",
     "actions": "Opciones de la cuenta",
     "selectedAction": "Opción seleccionada: {{action}}"
+  },
+  "pricing": {
+    "heading": "Precios y comisiones",
+    "serviceRates": "Tarifas de instalación e impresión",
+    "back": "Volver a configuración",
+    "installation": "Instalación",
+    "printing": "Impresión",
+    "coverage": "Las tarifas están en pesos mexicanos por m². Si una superficie queda fuera de los rangos de un servicio, no tendrá una tarifa aplicable.",
+    "addRange": "Agregar rango",
+    "addTitle": "Agregar rango de {{service}}",
+    "editTitle": "Editar rango de {{service}}",
+    "minimum": "Desde (m², inclusive)",
+    "maximum": "Hasta (m², exclusivo)",
+    "noMaximum": "Sin límite",
+    "price": "Tarifa (MXN por m²)",
+    "boundedArea": "Desde {{min}} hasta menos de {{max}} m²",
+    "fromArea": "Desde {{min}} m² en adelante",
+    "anyArea": "Cualquier superficie",
+    "priceValue": "{{price}} por m²",
+    "empty": "Todavía no hay rangos para este servicio.",
+    "saved": "Tarifa guardada.",
+    "deleted": "Tarifa eliminada.",
+    "deleteConfirm": "¿Eliminar esta tarifa de {{service}}? {{range}}.",
+    "errors": {
+      "load": "No se pudieron cargar las tarifas.",
+      "save": "No se pudo guardar la tarifa.",
+      "delete": "No se pudo eliminar la tarifa.",
+      "bounds": "El límite superior debe ser mayor que el inferior.",
+      "overlap": "Este rango se traslapa con otro del mismo servicio.",
+      "invalidValues": "Revisa los límites y la tarifa. La tarifa puede tener hasta dos decimales.",
+      "conflict": "La tarifa cambió o ya no está disponible. Actualiza el panel antes de continuar."
+    }
   }
 }

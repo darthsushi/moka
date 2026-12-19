@@ -5,12 +5,12 @@ import { useAuth } from '@/hooks/contexts';
 
 import RouteLoader from './Loader.route';
 
-function RoleRoute({ allowedRoles = [] }) {
-  const { hasAnyRole, loading } = useAuth();
+function RoleRoute({ allowedRoles = [], requireActiveProfile = false }) {
+  const { hasAnyRole, loading, profile } = useAuth();
 
   if (loading) return <RouteLoader />;
 
-  if (not(hasAnyRole(allowedRoles))) {
+  if (not(hasAnyRole(allowedRoles)) || (requireActiveProfile && profile?.status !== 'active')) {
     return <Navigate to="/forbidden" replace />;
   }
 

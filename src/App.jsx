@@ -2,7 +2,7 @@ import { Toast } from '@heroui/react';
 import { useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
-import { MODULES, PRIMARY_MODULES } from '@/settings/navigation.settings';
+import { MODULES, PRIMARY_MODULES, SETTINGS_ROUTES } from '@/settings/navigation.settings';
 
 import { ProtectedRoute, PublicOnlyRoute, RoleRoute } from '@/router';
 
@@ -23,6 +23,7 @@ import {
 import PlacementDetailsDialog from '@/components/views/home/catalog/PlacementDetailsDialog';
 
 import Reports from '@/components/views/reports/Reports.view';
+import ProductionServiceRates from '@/components/views/settings/ProductionServiceRates.view';
 
 import './App.css';
 
@@ -45,6 +46,17 @@ function App() {
           <Route path="p/:id/:shareToken" element={ <PlacementPage /> } />
           <Route path={ MODULES.SETTINGS.id } element={ <Settings /> } />
           <Route path="forbidden" element={ <AccessDenied /> } />
+
+          <Route element={ <ProtectedRoute /> }>
+            <Route element={
+              <RoleRoute allowedRoles={ SETTINGS_ROUTES.PRODUCTION_SERVICE_RATES.roles } requireActiveProfile />
+            }>
+              <Route
+                path={ SETTINGS_ROUTES.PRODUCTION_SERVICE_RATES.path }
+                element={ <ProductionServiceRates /> }
+              />
+            </Route>
+          </Route>
 
           <Route element={ <ProtectedRoute /> }>
             <Route element={
